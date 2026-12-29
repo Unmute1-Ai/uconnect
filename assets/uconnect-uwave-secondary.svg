@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="UConnect logo: letter U formed as sound wave bars">
+<title>UConnect</title>
+<defs><linearGradient id="g" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#466e00"/><stop offset="0.55" stop-color="#76b900"/><stop offset="1" stop-color="#a4e63c"/>
+</linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="#000000"/>
+<rect x="82.0" y="92.0" width="18.7" height="328.0" rx="9.4" fill="url(#g)"/>
+<rect x="111.9" y="111.7" width="18.7" height="308.3" rx="9.4" fill="url(#g)"/>
+<rect x="141.9" y="164.2" width="18.7" height="255.8" rx="9.4" fill="url(#g)"/>
+<rect x="171.8" y="229.8" width="18.7" height="190.2" rx="9.4" fill="url(#g)"/>
+<rect x="201.7" y="282.2" width="18.7" height="137.8" rx="9.4" fill="url(#g)"/>
+<rect x="231.7" y="308.5" width="18.7" height="111.5" rx="9.4" fill="url(#g)"/>
+<rect x="261.6" y="308.5" width="18.7" height="111.5" rx="9.4" fill="url(#g)"/>
+<rect x="291.5" y="282.2" width="18.7" height="137.8" rx="9.4" fill="url(#g)"/>
+<rect x="321.5" y="229.8" width="18.7" height="190.2" rx="9.4" fill="url(#g)"/>
+<rect x="351.4" y="164.2" width="18.7" height="255.8" rx="9.4" fill="url(#g)"/>
+<rect x="381.4" y="111.7" width="18.7" height="308.3" rx="9.4" fill="url(#g)"/>
+<rect x="411.3" y="92.0" width="18.7" height="328.0" rx="9.4" fill="url(#g)"/>
+</svg>

@@ -1,0 +1,7 @@
+# UConnect LiveKit voice. Core logic + tests need none of this.
+livekit-agents>=1.0,<2.0
+# Provider plugins, install the ones you wire:
+# livekit-plugins-openai>=1.0,<2.0
+# livekit-plugins-elevenlabs>=1.0,<2.0
+# NVIDIA NIMs (default) are reached over their hosted API / self-hosted
+# containers; no LiveKit plugin pin until wired against a live endpoint.
