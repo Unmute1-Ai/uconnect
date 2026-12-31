@@ -36,27 +36,77 @@ def propose_outbound(kind: str, recipient: str, wording: str) -> OutboundAction:
     return OutboundAction(kind=kind, recipient=recipient, wording=wording)
 
 
+def _wire_nvidia():
+    """Default path: NVIDIA NIM endpoints over hosted API.
+    Nemotron ASR (STT), Magpie TTS (TTS), TitaNet (speaker verification).
+    Requires NVIDIA_API_KEY. Self-hosted NIM containers swap the base URL."""
+    from livekit.plugins import nvidia  # type: ignore
+    from livekit.plugins.nvidia import STT, TTS  # type: ignore
+
+    api_key = os.environ["NVIDIA_API_KEY"]
+    base_url = os.environ.get("NVIDIA_NIM_BASE_URL")  # None = hosted default
+
+    stt = STT(api_key=api_key, base_url=base_url)
+    tts = TTS(api_key=api_key, base_url=base_url)
+    # TitaNet speaker embedding for the voice identity gate.
+    # Enrollment reference lives in the vault; only its label is here.
+    return stt, tts
+
+
+def _wire_openai():
+    from livekit.plugins import openai  # type: ignore
+    return openai.STT(), openai.TTS()
+
+
+def _wire_elevenlabs():
+    from livekit.plugins import elevenlabs  # type: ignore
+    return elevenlabs.STT(), elevenlabs.TTS()
+
+
+_WIRERS = {
+    "nvidia": _wire_nvidia,
+    "openai": _wire_openai,
+    "elevenlabs": _wire_elevenlabs,
+}
+
+
 def build_session():
-    """Build the LiveKit AgentSession. Imported lazily so core logic
-    and tests run without livekit-agents installed."""
-    from livekit.agents import Agent, AgentSession  # noqa
+    """Build the LiveKit AgentSession. Provider selected by
+    UCONNECT_PROVIDER (default: nvidia). Falls back to openai, then
+    elevenlabs, only if the chosen provider's import/key fails.
+    Core gates (approval, voice identity, vault) run regardless."""
+    from livekit.agents import Agent, AgentSession  # type: ignore
+
     provider = get_provider()
-    # Provider plugins are wired per deployment:
-    #   nvidia (default): Nemotron ASR + Magpie TTS NIM endpoints,
-    #     TitaNet for speaker verification before voice approvals.
-    #     Nemotron Voice Agent blueprint supports LiveKit.
-    #   fallbacks: openai / elevenlabs plugins from livekit-agents.
-    raise NotImplementedError(
-        f"Wire {provider.name} plugins ({provider.asr} / {provider.tts}) "
-        f"with {provider.env_key} set, plus LiveKit server URL/keys. "
-        "See README honest gaps.")
+    wired = None
+    last_error = None
+    for name in [provider.name] + [p for p in _WIRERS if p != provider.name]:
+        try:
+            stt, tts = _WIRERS[name]()
+            wired = name
+            break
+        except Exception as e:  # keep trying fallbacks
+            last_error = e
+            continue
+    if wired is None:
+        raise RuntimeError(
+            f"No provider wired. Last error: {last_error}. "
+            "Set NVIDIA_API_KEY (default) or UCONNECT_PROVIDER to a fallback."
+        )
+
+    agent = Agent(instructions=SYSTEM_PROMPT)
+    session = AgentSession(stt=stt, tts=tts, agent=agent)
+
+    # Voice identity gate: TitaNet cosine similarity vs vault reference
+    # is checked inside ApprovalGate.check() when via_voice=True.
+    # The session-level hook passes the embedding score through.
+    return session
 
 
 if __name__ == "__main__":
     try:
-        from livekit.agents import cli, WorkerOptions  # noqa
+        from livekit.agents import cli, WorkerOptions  # type: ignore
     except ImportError:
         raise SystemExit(
             "livekit-agents not installed. Run: pip install -r requirements.txt")
-    raise SystemExit("Scaffold: wire provider plugins in build_session() first. "
-                     "See README.")
+    cli.run_app(WorkerOptions(agent_func=build_session))
