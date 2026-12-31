@@ -1,7 +1,2 @@
-.env
-.venv/
-__pycache__/
-.pytest_cache/
-*.pyc
-*.key
-*.pem
+# Carrier secrets — never commit
+config/sip-trunk.json

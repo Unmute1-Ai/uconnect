@@ -1,0 +1,28 @@
+{
+  "_comment": "FILLED LOCALLY ONLY. Never commit. Copy from sip-trunk.example.json and replace placeholders.",
+  "carrier_notes": {
+    "active_carrier": "telnyx | vonage",
+    "did": "+1XXXXXXXXXX",
+    "sms_path": "carrier webhook -> same approval gate"
+  },
+  "dispatch_rule": {
+    "name": "uconnect-inbound",
+    "room_config": {
+      "agents": [{"agent_name": "uconnect"}]
+    },
+    "rule": {
+      "dispatchRuleIndividual": {
+        "roomPrefix": "uconnect-"
+      }
+    },
+    "trunk_ids": ["<TRUNK_ID_RETURNED_BY_LIVEKIT>"]
+  },
+  "trunk": {
+    "allowed_addresses": [],
+    "allowed_numbers": [],
+    "auth_password": "<SIP_PASSWORD_FROM_CARRIER>",
+    "auth_username": "<SIP_USERNAME_FROM_CARRIER>",
+    "name": "uconnect-carrier-did",
+    "numbers": ["+1XXXXXXXXXX"]
+  }
+}
