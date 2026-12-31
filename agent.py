@@ -7,6 +7,7 @@ Run (after keys + LiveKit server exist):
 No port is exposed by this file; the worker dials the LiveKit server.
 Phone calls arrive via LiveKit SIP from a carrier DID (see config/).
 Speech defaults to NVIDIA NIMs (Nemotron ASR, Magpie TTS, TitaNet).
+ElevenLabs is the hosted demo layer (Scribe STT, Flash/v4 Turbo TTS).
 """
 from __future__ import annotations
 import os
@@ -53,27 +54,44 @@ def _wire_nvidia():
     return stt, tts
 
 
+def _wire_elevenlabs():
+    """Hosted demo layer: ElevenLabs Scribe for STT, Flash v2.5 for TTS.
+    Requires ELEVENLABS_API_KEY. Voice ID optional — defaults to the
+    workspace's default voice. Model IDs match ElevenLabs' current
+    lineup (Scribe v3, Flash v2.5); swap strings if the catalog moves."""
+    from livekit.plugins import elevenlabs  # type: ignore
+
+    api_key = os.environ["ELEVENLABS_API_KEY"]
+    voice_id = os.environ.get("ELEVENLABS_VOICE_ID")  # None = workspace default
+
+    stt = elevenlabs.STT(
+        api_key=api_key,
+        model="scribe_v3",  # lowest WER in ElevenLabs' batch tests
+    )
+    tts = elevenlabs.TTS(
+        api_key=api_key,
+        voice_id=voice_id,
+        model="eleven_flash_v2_5",  # ~75ms model latency, realtime agents
+    )
+    return stt, tts
+
+
 def _wire_openai():
     from livekit.plugins import openai  # type: ignore
     return openai.STT(), openai.TTS()
 
 
-def _wire_elevenlabs():
-    from livekit.plugins import elevenlabs  # type: ignore
-    return elevenlabs.STT(), elevenlabs.TTS()
-
-
 _WIRERS = {
     "nvidia": _wire_nvidia,
-    "openai": _wire_openai,
     "elevenlabs": _wire_elevenlabs,
+    "openai": _wire_openai,
 }
 
 
 def build_session():
     """Build the LiveKit AgentSession. Provider selected by
-    UCONNECT_PROVIDER (default: nvidia). Falls back to openai, then
-    elevenlabs, only if the chosen provider's import/key fails.
+    UCONNECT_PROVIDER (default: nvidia). Falls back to elevenlabs, then
+    openai, only if the chosen provider's import/key fails.
     Core gates (approval, voice identity, vault) run regardless."""
     from livekit.agents import Agent, AgentSession  # type: ignore
 
